@@ -173,6 +173,12 @@ export default async function RegelnPage() {
               you play the Bench Boost.
             </p>
             <p className="rounded-lg bg-brand-deep/5 p-3">
+              <b>Goals conceded (from gameweek 18):</b> only goals scored while the player is on
+              the pitch count. A defender subbed off in the 70th minute keeps the clean sheet,
+              even if the team concedes afterwards. Up to gameweek 17, the whole team&rsquo;s
+              goals conceded applied.
+            </p>
+            <p className="rounded-lg bg-brand-deep/5 p-3">
               <b>Bonus points (from gameweek {BONUS_AB_SPIELTAG}):</b> after each match the three
               best-rated players receive <b>3, 2 and 1</b> extra points (based on the player
               rating). Ties share the rank — two joint firsts both get 3, the next gets 1.
@@ -363,6 +369,12 @@ export default async function RegelnPage() {
             Dein <b>Captain</b> bringt die doppelte Punktzahl — auch im Minus. Kommt er gar nicht
             zum Einsatz, übernimmt dein <b>Vize-Captain</b> die Binde. Bankspieler zählen nicht,
             ausser du setzt den Bench Boost ein.
+          </p>
+          <p className="rounded-lg bg-brand-deep/5 p-3">
+            <b>Gegentore (ab Spieltag 18):</b> Es zählen nur Tore, die fallen, während der Spieler
+            auf dem Platz steht. Wer in der 70. Minute ausgewechselt wird, behält sein Zu-null,
+            auch wenn sein Team danach noch ein Tor kassiert. Bis Spieltag 17 galten die
+            Gegentore des ganzen Teams.
           </p>
           <p className="rounded-lg bg-brand-deep/5 p-3">
             <b>Bonuspunkte (ab Spieltag {BONUS_AB_SPIELTAG}):</b> Nach jeder Partie erhalten die
