@@ -113,6 +113,8 @@ export async function GET(request: Request) {
   // ununterscheidbar von einem Fehler, egal welche Zahl stimmt. Ab hier
   // ändert nur noch eine Admin-Korrektur etwas.
   const EINFRIEREN_MS = 72 * 60 * 60 * 1000;
+  /** Erste Runde, in der Gegentore nach Einsatzzeit zaehlen (Entscheid 12.12.2026). */
+  const GEGENTORE_EINSATZZEIT_AB = 18;
 
   const { data: bekannteFixtures } = await supabase
     .from("fixtures")
@@ -358,7 +360,7 @@ export async function GET(request: Request) {
       continue;
     }
 
-    const playerStats = await getFixturePlayerStats(fixture.fixture.id);
+    const playerStats = await getFixturePlayerStats(fixture.fixture.id, concededByTeam);
 
     // Dieselbe Kennung zweimal in einer Partie: API-Football führt dann zwei
     // Spieler unter einer ID. Am 24.10. traf das beide Luzerner Freimanns
@@ -404,8 +406,16 @@ export async function GET(request: Request) {
           gameweek_id: gameweek.id,
           fixture_id: fixtureRow?.id ?? null,
           ...entry.stats,
-          // Näherung: Spieler mit Einsatzzeit bekommen die Team-Gegentore zugerechnet.
-          goals_conceded: entry.stats.minutes > 0 ? teamConceded : 0,
+          // Ab Runde GEGENTORE_EINSATZZEIT_AB zaehlen nur Tore, die fielen,
+          // waehrend der Spieler auf dem Platz stand. Fruehere Runden bleiben
+          // bei den Team-Gegentoren — so wurden sie gewertet, und ein
+          // erneuter Sync soll daran nichts aendern.
+          goals_conceded:
+            entry.stats.minutes <= 0
+              ? 0
+              : gameweek.number >= GEGENTORE_EINSATZZEIT_AB && entry.concededOnPitch !== null
+                ? entry.concededOnPitch
+                : teamConceded,
           rating: entry.rating,
           // Explizit setzen: Der Standardwert `now()` greift nur beim Einfügen.
           // Ohne das blieb der Zeitstempel beim allerersten Import stehen und
