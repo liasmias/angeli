@@ -379,6 +379,13 @@ export async function GET(request: Request) {
       }
     }
 
+    const mitEchterKennung = new Set(
+      playerStats
+        .filter((e) => e.apiFootballPlayerId)
+        .map((e) => playerIdByApiId.get(e.apiFootballPlayerId))
+        .filter((id): id is number => id !== undefined),
+    );
+
     for (const entry of playerStats) {
       if ((kennungenInPartie.get(entry.apiFootballPlayerId) ?? 0) > 1) {
         const heim = fixture.teams.home.name;
@@ -388,6 +395,11 @@ export async function GET(request: Request) {
         continue;
       }
       const playerId = spielerFinden(entry.apiFootballPlayerId, entry.name, entry.teamApiId);
+      // Ein Eintrag mit ID 0 darf keinen Spieler treffen, der in derselben
+      // Partie schon mit echter ID steht: In Runde 19 lieferte die API neben
+      // S. Krasniqi (90 Min., 3 Assists) einen «Noah Krasniqi» mit ID 0 und
+      // 0 Minuten — der Namens-Rückfall überschrieb damit die echten Werte.
+      if (playerId && !entry.apiFootballPlayerId && mitEchterKennung.has(playerId)) continue;
       if (!playerId) {
         // Gespielt, aber nicht zuzuordnen — das ist der Fall, der sonst
         // unbemerkt bleibt. Silas Huber stand in Runde 8 und 9 mit ID 0 in der
