@@ -317,6 +317,10 @@ const de = {
     title: "Rangliste",
     viewTotal: "Gesamt",
     viewGameweek: "Spieltag",
+    viewRueckrunde: "Rückrunde",
+    rrIntro: (n: number) =>
+      `Rückrunde: Ab Spieltag ${n} starten alle Teams wieder bei null. Du bist automatisch dabei, mit deinem normalen Team. Manuelle Korrekturen zählen nur in der Gesamtwertung.`,
+    rrStart: (zeit: string) => `Start: ${zeit} Uhr`,
     gwPick: "Spieltag wählen",
     gwIntro: (n: number) =>
       `Punkte aus Spieltag ${n}, inklusive Kapitän, Bench Boost und Transferabzügen. Manuelle Korrekturen zählen nur in der Gesamtwertung.`,
@@ -703,6 +707,10 @@ const en: typeof de = {
     title: "Leaderboard",
     viewTotal: "Overall",
     viewGameweek: "Gameweek",
+    viewRueckrunde: "Second Half",
+    rrIntro: (n: number) =>
+      `Second half: from gameweek ${n}, every team starts again from zero. You are entered automatically with your normal team. Manual adjustments only count overall.`,
+    rrStart: (zeit: string) => `Starts: ${zeit}`,
     gwPick: "Choose gameweek",
     gwIntro: (n: number) =>
       `Points from gameweek ${n}, including captain, Bench Boost and transfer hits. Manual adjustments only count overall.`,

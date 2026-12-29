@@ -9,8 +9,9 @@ export interface StandingRow {
   user_id: string;
   username: string;
   total_points: number;
-  /** 1-basiert, aus der Gesamtwertung — bleibt auch in gefilterten Listen stehen. */
-  rank: number;
+  /** 1-basiert, aus der Gesamtwertung — bleibt auch in gefilterten Listen stehen.
+   *  null = noch nichts gespielt, also auch keine Platzierung. */
+  rank: number | null;
   /** Plätze gegenüber der Vorrunde: positiv = gutgemacht. null = kein Vergleich. */
   movement: number | null;
 }
@@ -96,7 +97,7 @@ const Zeile = memo(function Zeile({
       >
         <span className="flex min-w-0 items-center gap-3">
           <span className="w-8 shrink-0 text-center text-base font-bold tabular-nums text-brand-deep/65">
-            {MEDALS[row.rank - 1] ?? row.rank}
+            {row.rank === null ? "–" : (MEDALS[row.rank - 1] ?? row.rank)}
           </span>
           <span className="truncate font-semibold text-brand-deep">{row.username}</span>
           {/* Ausserhalb des gekürzten Namens, damit „(du)“ nie abgeschnitten wird. */}

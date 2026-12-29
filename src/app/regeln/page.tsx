@@ -12,6 +12,7 @@ import {
   PREIS_SENKUNG_SCHWELLE,
 } from "@/lib/pricing";
 import { BONUS_AB_SPIELTAG } from "@/lib/bonus";
+import { RUECKRUNDE_AB_SPIELTAG } from "@/lib/rueckrunde";
 import { getLang } from "@/lib/lang";
 
 export const metadata = {
@@ -218,6 +219,15 @@ export default async function RegelnPage() {
             </div>
           </Abschnitt>
 
+          <Abschnitt titel="Second half table" id="rueckrunde">
+            <p>
+              From gameweek {RUECKRUNDE_AB_SPIELTAG}, there is a second table in which every
+              team starts again from zero. You are entered automatically with your normal team;
+              captain, chips and transfer hits count as usual. The overall leaderboard continues
+              unchanged. You will find the new table under <b>Leaderboard → Second Half</b>.
+            </p>
+          </Abschnitt>
+
           <Abschnitt titel="Automatic substitutions">
             <p>
               If a player in your starting XI <b>does not play at all</b> (0 minutes), a bench
@@ -414,6 +424,15 @@ export default async function RegelnPage() {
               wir ihn von Hand.
             </p>
           </div>
+        </Abschnitt>
+
+        <Abschnitt titel="Rückrunden-Rangliste" id="rueckrunde">
+          <p>
+            Ab Spieltag {RUECKRUNDE_AB_SPIELTAG} gibt es eine zweite Rangliste, in der alle
+            Teams wieder bei null starten. Du bist automatisch mit deinem normalen Team dabei;
+            Captain, Chips und Transferabzüge zählen wie gewohnt. Die Gesamtwertung läuft
+            unverändert weiter. Du findest die neue Rangliste unter <b>Rangliste → Rückrunde</b>.
+          </p>
         </Abschnitt>
 
         <Abschnitt titel="Automatische Einwechslung">

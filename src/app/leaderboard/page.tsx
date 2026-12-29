@@ -4,6 +4,7 @@ import SegmentUmschalter from "@/components/segment-umschalter";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
 import { getDictionary } from "@/lib/i18n";
+import { RUECKRUNDE_AB_SPIELTAG } from "@/lib/rueckrunde";
 import LeaderboardTable, { type StandingRow } from "./LeaderboardTable";
 
 export default async function LeaderboardPage({
@@ -49,6 +50,77 @@ export default async function LeaderboardPage({
   // Auswählbar sind alle gesperrten Runden, also auch die laufende — dann
   // ist es ein Live-Ranking des Spieltags.
   const auswaehlbar = (gameweeks ?? []).filter((g) => g.is_locked).map((g) => g.number);
+
+  // Korrekturen derselben Runde zuordnen wie standings_at: erste Runde,
+  // deren Deadline nach dem Eintrag liegt, sonst die letzte.
+  const sortiert = [...(gameweeks ?? [])].sort((a, b) => a.number - b.number);
+  const rundeVon = (zeit: string) =>
+    sortiert.find((g) => g.deadline && new Date(g.deadline) > new Date(zeit))?.number ??
+    sortiert[sortiert.length - 1]?.number;
+
+  // ---------- Rückrunde ----------
+  //
+  // Gleiche Rechnung wie das Spieltags-Ranking, nur über mehrere Runden: Stand
+  // heute minus Stand vor dem Startspieltag, ohne manuelle Korrekturen. Als
+  // «heute» gilt die letzte gesperrte Runde — bereits gebuchte Transferabzüge
+  // kommender Runden zählen so erst nach deren Deadline.
+  if (ansicht === "rueckrunde") {
+    const start = RUECKRUNDE_AB_SPIELTAG;
+    const bis = Math.max(start - 1, ...auswaehlbar);
+    const [{ data: nach }, { data: vor }, { data: kader }, { data: korrekturen }] = await Promise.all([
+      supabase.rpc("standings_at", { p_gameweek: bis }),
+      supabase.rpc("standings_at", { p_gameweek: start - 1 }),
+      supabase.from("squads").select("id, user_id"),
+      supabase.from("point_adjustments").select("squad_id, points, created_at"),
+    ]);
+    const abzug = new Map((vor ?? []).map((r) => [r.user_id, Number(r.total_points)]));
+    const userVonKader = new Map((kader ?? []).map((k) => [k.id, k.user_id]));
+    for (const k of korrekturen ?? []) {
+      const runde = rundeVon(k.created_at);
+      const id = userVonKader.get(k.squad_id);
+      if (!id || runde === undefined || runde < start || runde > bis) continue;
+      abzug.set(id, (abzug.get(id) ?? 0) + k.points);
+    }
+    const stand = (nach ?? [])
+      .map((r) => ({
+        user_id: r.user_id,
+        username: r.username,
+        punkte: Number(r.total_points) - (abzug.get(r.user_id) ?? 0),
+      }))
+      .sort((a, b) => b.punkte - a.punkte || a.username.localeCompare(b.username));
+    const zeilen: StandingRow[] = stand.map((r) => ({
+      user_id: r.user_id,
+      username: r.username,
+      total_points: r.punkte,
+      // Vor dem Start stehen alle bei null — ohne Rang statt überall Gold.
+      rank: bis < start ? null : stand.filter((x) => x.punkte > r.punkte).length + 1,
+      movement: null,
+    }));
+    const deadline = sortiert.find((g) => g.number === start)?.deadline;
+    const beginn =
+      bis < start && deadline
+        ? new Date(deadline).toLocaleString(lang === "en" ? "en-GB" : "de-CH", {
+            day: "numeric",
+            month: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Europe/Zurich",
+          })
+        : null;
+
+    return (
+      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
+        <h1 className="mb-1 text-2xl font-bold tracking-tight text-brand-deep">{t.title}</h1>
+        <AnsichtUmschalter t={t} aktiv={2} />
+        <div key="rueckrunde" className="rutsch-von-rechts">
+          <p className="mb-3 text-sm text-brand-deep/70">{t.rrIntro(start)}</p>
+          {beginn && <p className="mb-3 text-sm font-bold text-brand-deep">{t.rrStart(beginn)}</p>}
+          <LeaderboardTable rows={zeilen} lang={lang} ichId={user?.id ?? null} />
+        </div>
+      </main>
+    );
+  }
+
   const spieltagsAnsicht = ansicht === "spieltag" && auswaehlbar.length > 0;
   if (spieltagsAnsicht) {
     const gewuenscht = Number(gw);
@@ -77,12 +149,6 @@ export default async function LeaderboardPage({
       (teilnahme ?? []).map((t) => userVonKader.get(t.squad_id)).filter(Boolean) as string[]
     );
 
-    // Korrekturen derselben Runde zuordnen wie standings_at: erste Runde,
-    // deren Deadline nach dem Eintrag liegt, sonst die letzte.
-    const sortiert = [...(gameweeks ?? [])].sort((a, b) => a.number - b.number);
-    const rundeVon = (zeit: string) =>
-      sortiert.find((g) => g.deadline && new Date(g.deadline) > new Date(zeit))?.number ??
-      sortiert[sortiert.length - 1]?.number;
     const korrekturJeUser = new Map<string, number>();
     for (const k of korrekturen ?? []) {
       if (rundeVon(k.created_at) !== runde) continue;
@@ -114,7 +180,7 @@ export default async function LeaderboardPage({
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
         <h1 className="mb-1 text-2xl font-bold tracking-tight text-brand-deep">{t.title}</h1>
-        <AnsichtUmschalter t={t} spieltag />
+        <AnsichtUmschalter t={t} aktiv={1} />
         <div key="spieltag" className="rutsch-von-rechts">
         <p className="mb-3 text-sm text-brand-deep/70">{t.gwIntro(runde)}</p>
         <nav aria-label={t.gwPick} className="-mx-6 mb-6 overflow-x-auto px-6">
@@ -197,7 +263,7 @@ export default async function LeaderboardPage({
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <h1 className="mb-1 text-2xl font-bold tracking-tight text-brand-deep">{t.title}</h1>
-      <AnsichtUmschalter t={t} spieltag={false} zeigen={auswaehlbar.length > 0} />
+      <AnsichtUmschalter t={t} aktiv={0} zeigen={auswaehlbar.length > 0} />
       <div key="gesamt" className={auswaehlbar.length > 0 ? "rutsch-von-links" : undefined}>
       <p className="mb-1 text-sm text-brand-deep/70">{t.intro}</p>
       {vorletzte !== null && letzte !== null && (
@@ -209,23 +275,24 @@ export default async function LeaderboardPage({
   );
 }
 
-/** Umschalter Gesamt / Spieltag — als Links, damit die Ansicht teilbar ist. */
+/** Umschalter Gesamt / Spieltag / Rückrunde — als Links, damit die Ansicht teilbar ist. */
 function AnsichtUmschalter({
   t,
-  spieltag,
+  aktiv,
   zeigen = true,
 }: {
   t: ReturnType<typeof getDictionary>["leaderboard"];
-  spieltag: boolean;
+  aktiv: number;
   zeigen?: boolean;
 }) {
   if (!zeigen) return null;
   return (
     <SegmentUmschalter
-      aktiv={spieltag ? 1 : 0}
+      aktiv={aktiv}
       optionen={[
         { href: "/leaderboard", label: t.viewTotal },
         { href: "/leaderboard?ansicht=spieltag", label: t.viewGameweek },
+        { href: "/leaderboard?ansicht=rueckrunde", label: t.viewRueckrunde },
       ]}
     />
   );
