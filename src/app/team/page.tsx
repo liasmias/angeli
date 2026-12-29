@@ -6,6 +6,7 @@ import { shortenPlayerName } from "@/lib/player-name";
 import { getDisplayNames } from "@/lib/player-display";
 import GameweekNav from "./GameweekNav";
 import PastGameweek, { type PastPlayer } from "./PastGameweek";
+import AbbruchNotiz from "./AbbruchNotiz";
 import TeamBuilder, { type PlayerOption, type SquadPick } from "./TeamBuilder";
 import { getLang } from "@/lib/lang";
 import { getDictionary } from "@/lib/i18n";
@@ -195,6 +196,7 @@ export default async function TeamPage({
     return (
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <h1 className="mb-4 text-2xl font-bold tracking-tight text-brand-deep">{t.team.title}</h1>
+        <AbbruchNotiz supabase={supabase} lang={lang} />
         {nav(punkte)}
         {pastPlayers.length === 0 ? (
           <p className="rounded-lg bg-brand-deep/5 px-4 py-6 text-center text-sm text-brand-deep/70">
@@ -434,6 +436,7 @@ export default async function TeamPage({
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
       <h1 className="mb-4 text-2xl font-bold tracking-tight text-brand-deep">{t.team.title}</h1>
+      <AbbruchNotiz supabase={supabase} lang={lang} />
       {umfrage}
       {nav(punkte)}
       <TeamBuilder
