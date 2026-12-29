@@ -24,6 +24,14 @@ export default async function Home() {
 
   return (
     <main className="startseite brand-gradient-hero relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden scroll-smooth text-white">
+      {/* Runder Sticker zur Rückrunden-Rangliste. Wer ein Team hat, ist
+          automatisch dabei und landet direkt dort, alle anderen beim Beitritt. */}
+      <Link
+        href={user ? "/leaderboard?ansicht=rueckrunde" : "/signup"}
+        className="pulse-badge pressable absolute right-4 top-6 z-20 flex h-28 w-28 -rotate-6 items-center justify-center rounded-full bg-brand-accent p-3 text-center text-[13px] font-bold leading-snug text-brand-deep shadow-lg sm:right-10 sm:top-10 sm:h-36 sm:w-36 sm:text-base"
+      >
+        {user ? t.rrOpen : t.rrJoin}
+      </Link>
       <div className="flex min-h-0 shrink-0 basis-full flex-col overflow-hidden">
       <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-rows-[auto_minmax(0,1fr)] gap-8 px-6 pb-8 pt-9 sm:grid-cols-[1.1fr_1fr] sm:grid-rows-1 sm:items-center sm:gap-10 sm:py-10">
         <div className="flex flex-col items-start gap-4 sm:gap-6">
