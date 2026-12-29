@@ -154,7 +154,7 @@ const StatsZeile = memo(function StatsZeile({
                   <span className="flex items-center gap-2 font-semibold text-brand-deep">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/jerseys/${r.club}.png`}
+                      src={`/jerseys/${r.club}.webp`}
                       alt=""
                       width={22}
                       height={22}
@@ -466,7 +466,7 @@ export default function StatsTable({
                     <span className="w-5 shrink-0 text-right text-xs tabular-nums text-brand-deep/65">{i + 1}</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/jerseys/${r.club}.png`}
+                      src={`/jerseys/${r.club}.webp`}
                       alt=""
                       width={36}
                       height={36}

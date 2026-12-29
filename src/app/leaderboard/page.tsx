@@ -214,23 +214,29 @@ export default async function LeaderboardPage({
   let vorher = new Map<string, number>();
   let dabei = new Set<string>();
   if (vorletzte !== null) {
-    const { data: alt } = await supabase.rpc("standings_at", { p_gameweek: vorletzte });
-    const reihen = (alt ?? []).map((r) => ({ id: r.user_id, punkte: Number(r.total_points) }));
-    vorher = new Map(
-      reihen.map((r) => [r.id, reihen.filter((x) => x.punkte > r.punkte).length + 1])
-    );
     const ids = (gameweeks ?? []).filter((g) => g.number <= vorletzte).map((g) => g.id);
     // Seitenweise: PostgREST liefert höchstens 1000 Zeilen, auch mit grösserem
     // limit. Später eingestiegene Teams verlören sonst ihren Pfeil.
-    const snaps = await alleZeilen<{ squads: { user_id: string } | { user_id: string }[] | null }>(
-      (von, bis) =>
-        supabase
-          .from("gameweek_squads")
-          .select("squads(user_id)")
-          .in("gameweek_id", ids)
-          .order("id")
-          // Die handgeschriebenen Typen kennen diese Relation nicht.
-          .range(von, bis) as never
+    // Nur die Captain-Zeile: Je Kader und Runde gibt es genau eine. Alle
+    // fünfzehn zu lesen hiess Ende 2026 schon 16 Abfragen nacheinander, und
+    // die Rangliste brauchte dafür über zwei Sekunden.
+    const [{ data: alt }, snaps] = await Promise.all([
+      supabase.rpc("standings_at", { p_gameweek: vorletzte }),
+      alleZeilen<{ squads: { user_id: string } | { user_id: string }[] | null }>(
+        (von, bis) =>
+          supabase
+            .from("gameweek_squads")
+            .select("squads(user_id)")
+            .in("gameweek_id", ids)
+            .eq("is_captain", true)
+            .order("id")
+            // Die handgeschriebenen Typen kennen diese Relation nicht.
+            .range(von, bis) as never
+      ),
+    ]);
+    const reihen = (alt ?? []).map((r) => ({ id: r.user_id, punkte: Number(r.total_points) }));
+    vorher = new Map(
+      reihen.map((r) => [r.id, reihen.filter((x) => x.punkte > r.punkte).length + 1])
     );
     for (const s of snaps) {
       const sq = Array.isArray(s.squads) ? s.squads[0] : s.squads;

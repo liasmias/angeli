@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      {
+        // Trikots und Screenshots: einen Tag lokal behalten, danach im
+        // Hintergrund erneuern. Ein getauschtes Bild ist so am Folgetag da.
+        source: "/:pfad(.*\\.(?:webp|png))",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
     ];
   },
 };

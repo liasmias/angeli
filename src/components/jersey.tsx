@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 /**
- * Trikots liegen als PNG in public/jerseys/<KÜRZEL>.png — einfach ersetzen für
- * eigene Designs.
+ * Trikots liegen als PNG in public/jerseys/<KÜRZEL>.png. Ausgeliefert wird das
+ * kleinere WebP daneben — nach einem Tausch `node tools/trikots-webp.mjs`.
  *
  * `fluid` skaliert das Trikot mit der Viewport-Breite statt fester
  * Pixelgrösse — bewusst nicht mit der Kartenbreite: Die Karten sind je nach
@@ -41,7 +41,7 @@ export default function Jersey({
   return (
     // eslint-disable-next-line @next/next/no-img-element -- kleine statische Assets, kein next/image nötig
     <img
-      src={`/jerseys/${club}.png`}
+      src={`/jerseys/${club}.webp`}
       alt=""
       {...dimensions}
       draggable={false}

@@ -20,7 +20,13 @@ Einfach die jeweilige Datei **ersetzen** — gleicher Name, Format PNG:
 - **Transparenter Hintergrund**
 - Das Trikot sollte die Fläche möglichst ausfüllen (wenig Rand)
 
-Die App lädt automatisch das neue Bild; ggf. Browser-Cache leeren (Cmd+Shift+R).
+Danach die ausgelieferten WebP-Dateien neu erzeugen und mit committen:
+
+```
+node tools/trikots-webp.mjs
+```
+
+Browser behalten Trikots einen Tag im Cache; zum Prüfen neu laden mit Cmd+Shift+R.
 Fehlt eine Datei, zeigt die App ein neutrales graues Trikot als Fallback.
 
 Die aktuellen Platzhalter wurden generiert — Vorlage/Skript siehe Git-History

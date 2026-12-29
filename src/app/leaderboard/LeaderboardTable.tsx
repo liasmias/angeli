@@ -92,6 +92,8 @@ const Zeile = memo(function Zeile({
         {istFavorit ? "★" : "☆"}
       </button>
       <Link
+        // Sonst lädt die Rangliste jede sichtbare Teamseite im Voraus.
+        prefetch={false}
         href={`/squad/${encodeURIComponent(row.username)}`}
         className="pressable-subtle flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-1 pr-5 hover:bg-brand-deep/5"
       >

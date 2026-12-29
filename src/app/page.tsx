@@ -111,19 +111,22 @@ export default async function Home() {
       <section aria-hidden className="hidden shrink-0 overflow-hidden border-t border-white/10 bg-white py-4 sm:block">
         <div className="jersey-marquee flex w-max items-center gap-10">
           {[...TRIKOTS, ...TRIKOTS].map((code, i) => (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              key={`${code}-${i}`}
-              src={`/jerseys/${code}.png`}
-              alt=""
-              width={56}
-              height={56}
-              // Nicht lazy: Safari lädt Bilder nicht nach, die nur per
-              // CSS-Transform in den Viewport wandern — Lücken im Band.
-              loading="eager"
-              draggable={false}
-              className="h-11 w-11 select-none sm:h-14 sm:w-14"
-            />
+            // Auf dem Handy ist das Band ausgeblendet, geladen würden die Bilder
+            // trotzdem. Dort greift darum nur das leere Bild; 40rem = `sm`.
+            <picture key={`${code}-${i}`}>
+              <source media="(min-width: 40rem)" srcSet={`/jerseys/${code}.webp`} />
+              {/* Nicht lazy: Safari lädt Bilder nicht nach, die nur per
+                  CSS-Transform in den Viewport wandern — Lücken im Band. */}
+              <img
+                src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+                alt=""
+                width={56}
+                height={56}
+                loading="eager"
+                draggable={false}
+                className="h-11 w-11 max-w-none select-none sm:h-14 sm:w-14"
+              />
+            </picture>
           ))}
         </div>
       </section>
